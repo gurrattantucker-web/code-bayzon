@@ -1,245 +1,342 @@
 // app/page.tsx
 
-"use client";
-
-import { Provider, useDispatch, useSelector } from "react-redux";
-import { configureStore, createSlice, PayloadAction } from "@reduxjs/toolkit";
+import Image from "next/image";
 import Link from "next/link";
+import { ShoppingCart, User, Menu, X, ChevronRight, Mail, Phone, MapPin, Facebook, Twitter, Linkedin, Instagram } from "lucide-react";
 import { useState } from "react";
 
-// ─── Types ────────────────────────────────────────────────
-type CartItem = {
-  id: number;
-  name: string;
-  price: number;
-  image: string;
-};
+// ────────────────────────────────────────────────
+// Mock Data
+// ────────────────────────────────────────────────
 
-type RootState = {
-  cart: CartItem[];
-};
-
-type AppDispatch = typeof store.dispatch;
-
-// ─── Redux Store ──────────────────────────────────────────
-const cartSlice = createSlice({
-  name: "cart",
-  initialState: [] as CartItem[],
-  reducers: {
-    addToCart: (state, action: PayloadAction<CartItem>) => {
-      const exists = state.some((item) => item.id === action.payload.id);
-      if (!exists) {
-        state.push(action.payload);
-      }
-    },
-    removeFromCart: (state, action: PayloadAction<number>) => {
-      return state.filter((item) => item.id !== action.payload);
-    },
-    clearCart: () => [],
+const heroSlides = [
+  {
+    title: "Office Supplies for Modern Workspaces",
+    subtitle: "Bulk orders • Fast delivery • GST Invoice",
+    image: "https://images.unsplash.com/photo-1580582932707-520aed4e9987?ixlib=rb-4.0.3&auto=format&fit=crop&w=1740&q=80",
+    cta: "Shop Office Supplies",
+    link: "/categories/office-supplies",
   },
-});
-
-const { addToCart, removeFromCart } = cartSlice.actions;
-
-const store = configureStore({
-  reducer: {
-    cart: cartSlice.reducer,
+  {
+    title: "Pantry Essentials for Happy Teams",
+    subtitle: "Snacks, Beverages, Cleaning Supplies",
+    image: "https://images.unsplash.com/photo-1606857521015-7f9fcf423740?ixlib=rb-4.0.3&auto=format&fit=crop&w=1740&q=80",
+    cta: "Explore Pantry",
+    link: "/categories/pantry",
   },
-});
+];
 
-// ─── Components ───────────────────────────────────────────
+const categories = [
+  { name: "Writing Instruments", count: "2,840+", icon: "✏️" },
+  { name: "Paper & Notebooks", count: "1,920+", icon: "📓" },
+  { name: "Desk Organizers", count: "980+", icon: "🗄️" },
+  { name: "Pantry Snacks", count: "1,450+", icon: "🥨" },
+  { name: "Beverages", count: "720+", icon: "☕" },
+  { name: "Cleaning Supplies", count: "1,310+", icon: "🧼" },
+];
+
+const bestSellers = [
+  {
+    id: "p1",
+    name: "Pilot V5 Rollerball Pen – Blue (Pack of 5)",
+    brand: "Pilot",
+    price: 225,
+    discountPrice: 189,
+    image: "https://images.unsplash.com/photo-1455390582262-044cdead277a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+  },
+  {
+    id: "p2",
+    name: "A4 70 GSM White copier Paper (Pack of 500 Sheets)",
+    brand: "Classmate",
+    price: 420,
+    image: "https://images.unsplash.com/photo-1580582932707-520aed4e9987?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+  },
+  {
+    id: "p3",
+    name: "Dairy Milk Silk – 60g (Pack of 10)",
+    brand: "Cadbury",
+    price: 550,
+    discountPrice: 499,
+    image: "https://images.unsplash.com/photo-1543168256-4ec1caaeaa86?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+  },
+  {
+    id: "p4",
+    name: "Post-it Super Sticky Notes 3x3 – Yellow (Pack of 12 Pads)",
+    brand: "3M",
+    price: 899,
+    image: "https://images.unsplash.com/photo-1580582932707-520aed4e9987?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+  },
+];
+
+// ────────────────────────────────────────────────
+// Components
+// ────────────────────────────────────────────────
 
 function Header() {
-  const cart = useSelector((state: RootState) => state.cart);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="bg-white shadow sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto flex justify-between items-center px-6 py-4">
-        <Link href="/" className="text-2xl font-bold text-blue-700">
-          BAYZON
+    <header className="sticky top-0 z-50 bg-white shadow-sm">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-20">
+        <Link href="/" className="text-3xl font-bold text-blue-900">
+          Bayzon
         </Link>
 
-        <nav className="flex gap-8 items-center">
-          <Link href="/" className="hover:text-blue-600">Home</Link>
-          <Link href="/office" className="hover:text-blue-600">Office</Link>
-          <Link href="/pantry" className="hover:text-blue-600">Pantry</Link>
-          <Link href="#cart" className="relative hover:text-blue-600">
-            Cart
-            {cart.length > 0 && (
-              <span className="absolute -top-2 -right-3 bg-red-500 text-white text-xs font-bold rounded-full px-2 py-0.5 min-w-[1.25rem] text-center">
-                {cart.length}
-              </span>
-            )}
+        <nav className="hidden lg:flex items-center gap-10">
+          <Link href="/categories/office-supplies" className="font-medium hover:text-orange-600 transition-colors">
+            Office Supplies
+          </Link>
+          <Link href="/categories/pantry" className="font-medium hover:text-orange-600 transition-colors">
+            Pantry
+          </Link>
+          <Link href="/about" className="font-medium hover:text-orange-600 transition-colors">
+            About
+          </Link>
+          <Link href="/contact" className="font-medium hover:text-orange-600 transition-colors">
+            Contact
           </Link>
         </nav>
+
+        <div className="flex items-center gap-6">
+          <Link href="/cart" className="relative">
+            <ShoppingCart className="w-6 h-6 text-gray-700 hover:text-orange-600 transition-colors" />
+            <span className="absolute -top-1.5 -right-1.5 bg-orange-600 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+              4
+            </span>
+          </Link>
+          <Link href="/account">
+            <User className="w-6 h-6 text-gray-700 hover:text-orange-600 transition-colors" />
+          </Link>
+
+          <button className="lg:hidden" onClick={() => setMobileOpen(!mobileOpen)}>
+            {mobileOpen ? <X size={28} /> : <Menu size={28} />}
+          </button>
+        </div>
       </div>
+
+      {/* Mobile menu */}
+      {mobileOpen && (
+        <div className="lg:hidden bg-white border-t">
+          <div className="max-w-7xl mx-auto px-4 py-6 flex flex-col gap-5 text-lg">
+            <Link href="/categories/office-supplies" onClick={() => setMobileOpen(false)}>Office Supplies</Link>
+            <Link href="/categories/pantry" onClick={() => setMobileOpen(false)}>Pantry</Link>
+            <Link href="/about" onClick={() => setMobileOpen(false)}>About</Link>
+            <Link href="/contact" onClick={() => setMobileOpen(false)}>Contact</Link>
+          </div>
+        </div>
+      )}
     </header>
   );
 }
 
-function Footer() {
-  return (
-    <footer className="bg-gray-900 text-white mt-auto">
-      <div className="max-w-7xl mx-auto px-6 py-12 grid grid-cols-2 md:grid-cols-4 gap-8">
-        <div>
-          <h3 className="font-bold mb-4">Company</h3>
-          <p className="text-gray-400 hover:text-gray-200 cursor-pointer">About Us</p>
-          <p className="text-gray-400 hover:text-gray-200 cursor-pointer">Contact</p>
-        </div>
-        <div>
-          <h3 className="font-bold mb-4">Policies</h3>
-          <p className="text-gray-400 hover:text-gray-200 cursor-pointer">Privacy Policy</p>
-          <p className="text-gray-400 hover:text-gray-200 cursor-pointer">Terms & Conditions</p>
-        </div>
-      </div>
-    </footer>
-  );
-}
-
-function ProductCard({ product }: { product: CartItem }) {
-  const dispatch = useDispatch<AppDispatch>();
+function HeroSlider() {
+  const [current, setCurrent] = useState(0);
 
   return (
-    <div className="border rounded-xl overflow-hidden bg-white hover:shadow-xl transition-shadow duration-200">
-      <div className="h-48 flex items-center justify-center bg-gray-50 p-4">
-        <img
-          src={product.image}
-          alt={product.name}
-          className="max-h-full object-contain"
-        />
-      </div>
-      <div className="p-5">
-        <h3 className="font-semibold mb-1 line-clamp-2 min-h-[2.5rem]">
-          {product.name}
-        </h3>
-        <p className="text-blue-700 font-bold text-lg mb-4">
-          ₹{product.price.toLocaleString("en-IN")}
-        </p>
-        <button
-          onClick={() => dispatch(addToCart(product))}
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-lg font-medium transition-colors"
+    <div className="relative h-[500px] md:h-[620px] overflow-hidden">
+      {heroSlides.map((slide, idx) => (
+        <div
+          key={idx}
+          className={`absolute inset-0 transition-opacity duration-1000 ${idx === current ? "opacity-100" : "opacity-0"}`}
         >
-          Add to Cart
-        </button>
+          <div className="absolute inset-0 bg-black/45" />
+          <Image
+            src={slide.image}
+            alt={slide.title}
+            fill
+            className="object-cover"
+            priority={idx === 0}
+          />
+          <div className="relative h-full flex items-center">
+            <div className="max-w-7xl mx-auto px-6 lg:px-8 text-white">
+              <h1 className="text-4xl md:text-6xl font-bold max-w-3xl leading-tight">
+                {slide.title}
+              </h1>
+              <p className="text-xl md:text-2xl mt-4 md:mt-6 opacity-90 max-w-2xl">
+                {slide.subtitle}
+              </p>
+              <Link
+                href={slide.link}
+                className="mt-8 inline-flex items-center gap-3 bg-orange-600 hover:bg-orange-700 px-8 py-4 text-lg font-semibold rounded-lg transition-colors"
+              >
+                {slide.cta} <ChevronRight />
+              </Link>
+            </div>
+          </div>
+        </div>
+      ))}
+
+      {/* Dots */}
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-3">
+        {heroSlides.map((_, idx) => (
+          <button
+            key={idx}
+            onClick={() => setCurrent(idx)}
+            className={`w-3 h-3 rounded-full transition-all ${idx === current ? "bg-orange-500 w-8" : "bg-white/60"}`}
+          />
+        ))}
       </div>
     </div>
   );
 }
 
-function CartSection() {
-  const cart = useSelector((state: RootState) => state.cart);
-  const dispatch = useDispatch<AppDispatch>();
-
-  const total = cart.reduce((sum, item) => sum + item.price, 0);
+function ProductCard({ product }: { product: any }) {
+  const finalPrice = product.discountPrice ?? product.price;
 
   return (
-    <section id="cart" className="py-16 bg-gray-50">
-      <div className="max-w-5xl mx-auto px-6">
-        <h2 className="text-3xl font-bold mb-8 text-center md:text-left">Your Cart</h2>
+    <div className="bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col h-full">
+      <Link href={`/products/${product.id}`} className="relative pt-[100%] bg-gray-50">
+        <Image
+          src={product.image}
+          alt={product.name}
+          fill
+          className="object-contain p-8 hover:scale-105 transition-transform duration-500"
+        />
+        {product.discountPrice && (
+          <span className="absolute top-3 left-3 bg-orange-600 text-white text-xs font-bold px-2.5 py-1 rounded">
+            {Math.round((product.price - product.discountPrice) / product.price * 100)}% OFF
+          </span>
+        )}
+      </Link>
 
-        {cart.length === 0 ? (
-          <div className="text-center py-20 bg-white rounded-xl shadow-sm">
-            <p className="text-xl text-gray-600 mb-6">Your cart is empty</p>
-            <Link
-              href="/"
-              className="inline-block bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition"
-            >
-              Continue Shopping
-            </Link>
+      <div className="p-5 flex flex-col flex-grow">
+        <span className="text-sm text-gray-500">{product.brand}</span>
+        <Link href={`/products/${product.id}`}>
+          <h3 className="font-semibold text-lg mt-1 line-clamp-2 hover:text-orange-600 transition-colors">
+            {product.name}
+          </h3>
+        </Link>
+
+        <div className="mt-auto pt-4">
+          <div className="flex items-baseline gap-3">
+            <span className="text-2xl font-bold text-blue-900">
+              ₹{finalPrice}
+            </span>
+            {product.discountPrice && (
+              <span className="text-lg text-gray-500 line-through">
+                ₹{product.price}
+              </span>
+            )}
           </div>
-        ) : (
-          <div className="space-y-6">
-            {cart.map((item) => (
-              <div
-                key={item.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between bg-white p-5 rounded-xl shadow-sm border"
-              >
-                <div className="flex items-center gap-5 mb-4 sm:mb-0">
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    className="w-20 h-20 object-contain"
-                  />
-                  <div>
-                    <h4 className="font-medium">{item.name}</h4>
-                    <p className="text-blue-700 font-bold">
-                      ₹{item.price.toLocaleString("en-IN")}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => dispatch(removeFromCart(item.id))}
-                  className="text-red-600 hover:text-red-800 font-medium sm:self-start"
-                >
-                  Remove
-                </button>
-              </div>
-            ))}
+          <button className="w-full mt-4 bg-orange-500 hover:bg-orange-600 text-white py-3 rounded-lg font-medium transition-colors flex items-center justify-center gap-2">
+            <ShoppingCart size={18} /> Add to Cart
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
-            <div className="mt-10 bg-white p-6 rounded-xl shadow-sm border">
-              <div className="flex justify-between items-center text-xl font-bold mb-6">
-                <span>Total Amount</span>
-                <span>₹{total.toLocaleString("en-IN")}</span>
-              </div>
-              <button className="w-full bg-green-600 hover:bg-green-700 text-white py-4 rounded-xl text-lg font-semibold transition-colors">
-                Proceed to Checkout
-              </button>
+function Footer() {
+  return (
+    <footer className="bg-blue-950 text-gray-300">
+      <div className="max-w-7xl mx-auto px-6 py-16 grid md:grid-cols-4 gap-12">
+        <div>
+          <h3 className="text-white text-2xl font-bold mb-6">Bayzon</h3>
+          <p className="text-gray-400">
+            Your trusted partner for office supplies and pantry solutions across India.
+          </p>
+        </div>
+
+        <div>
+          <h4 className="text-white font-semibold mb-6">Quick Links</h4>
+          <ul className="space-y-3">
+            <li><Link href="/categories/office-supplies">Office Supplies</Link></li>
+            <li><Link href="/categories/pantry">Pantry Supplies</Link></li>
+            <li><Link href="/about">About Us</Link></li>
+            <li><Link href="/contact">Contact</Link></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 className="text-white font-semibold mb-6">Contact</h4>
+          <ul className="space-y-4">
+            <li className="flex items-start gap-3">
+              <MapPin size={20} className="mt-1" />
+              <span>Delhi, India</span>
+            </li>
+            <li className="flex items-center gap-3">
+              <Phone size={20} />
+              <span>+91 99999 88888</span>
+            </li>
+            <li className="flex items-center gap-3">
+              <Mail size={20} />
+              <span>support@bayzon.in</span>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 className="text-white font-semibold mb-6">Follow Us</h4>
+          <div className="flex gap-5">
+            <a href="#" className="hover:text-white transition-colors"><Facebook /></a>
+            <a href="#" className="hover:text-white transition-colors"><Twitter /></a>
+            <a href="#" className="hover:text-white transition-colors"><Linkedin /></a>
+            <a href="#" className="hover:text-white transition-colors"><Instagram /></a>
+          </div>
+        </div>
+      </div>
+
+      <div className="border-t border-blue-900 py-6 text-center text-sm">
+        © {new Date().getFullYear()} Bayzon. All rights reserved.
+      </div>
+    </footer>
+  );
+}
+
+// ────────────────────────────────────────────────
+// Main Home Page
+// ────────────────────────────────────────────────
+
+export default function Home() {
+  return (
+    <div className="min-h-screen flex flex-col bg-gray-50">
+      <Header />
+
+      <main className="flex-1">
+        <HeroSlider />
+
+        {/* Featured Categories */}
+        <section className="py-16 md:py-20 bg-white">
+          <div className="max-w-7xl mx-auto px-6">
+            <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-blue-900">
+              Popular Categories
+            </h2>
+
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+              {categories.map((cat, i) => (
+                <div
+                  key={i}
+                  className="bg-gray-50 hover:bg-orange-50 border border-gray-200 rounded-xl p-6 text-center hover:shadow-md transition-all group cursor-pointer"
+                >
+                  <div className="text-4xl mb-4">{cat.icon}</div>
+                  <h3 className="font-semibold group-hover:text-orange-600 transition-colors">
+                    {cat.name}
+                  </h3>
+                  <p className="text-sm text-gray-500 mt-1">{cat.count}</p>
+                </div>
+              ))}
             </div>
           </div>
-        )}
-      </div>
-    </section>
-  );
-}
+        </section>
 
-function Hero() {
-  return (
-    <section className="bg-gradient-to-r from-blue-700 to-blue-900 text-white py-24 text-center">
-      <div className="max-w-5xl mx-auto px-6">
-        <h1 className="text-4xl md:text-5xl font-bold mb-5">
-          Office Supplies Marketplace
-        </h1>
-        <p className="text-xl md:text-2xl opacity-90 mb-8">
-          Bulk Deals • Corporate Pricing • Fast Delivery
-        </p>
-      </div>
-    </section>
-  );
-}
-
-// ─── Main Page ────────────────────────────────────────────
-const SAMPLE_PRODUCTS: CartItem[] = [
-  { id: 1, name: "Cello Pen Pack (10 pcs)", price: 120, image: "https://via.placeholder.com/400x400/3b82f6/ffffff?text=Pen+Pack" },
-  { id: 2, name: "Classmate Notebook A4 (200 pages)", price: 85, image: "https://via.placeholder.com/400x400/f97316/ffffff?text=Notebook" },
-  { id: 3, name: "Kangaro HD-10 Stapler", price: 280, image: "https://via.placeholder.com/400x400/10b981/ffffff?text=Stapler" },
-  { id: 4, name: "Luxor CD-100 Marker Pack (5 pcs)", price: 320, image: "https://via.placeholder.com/400x400/ef4444/ffffff?text=Markers" },
-  { id: 5, name: "A4 Paper Ream (500 sheets)", price: 240, image: "https://via.placeholder.com/400x400/8b5cf6/ffffff?text=Paper" },
-  { id: 6, name: "Post-it Notes 3x3 (100 sheets)", price: 180, image: "https://via.placeholder.com/400x400/f59e0b/ffffff?text=Post-it" },
-];
-
-export default function HomePage() {
-  return (
-    <Provider store={store}>
-      <div className="min-h-screen flex flex-col bg-gray-50">
-        <Header />
-        <main className="flex-grow">
-          <Hero />
-
-          <section className="max-w-7xl mx-auto px-6 py-16">
-            <h2 className="text-3xl font-bold mb-10 text-center">
-              Featured Products
+        {/* Best Sellers */}
+        <section className="py-20 bg-gray-100">
+          <div className="max-w-7xl mx-auto px-6">
+            <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-blue-900">
+              Best Selling Products
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-7">
-              {SAMPLE_PRODUCTS.map((product) => (
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
+              {bestSellers.map(product => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
-          </section>
+          </div>
+        </section>
+      </main>
 
-          <CartSection />
-        </main>
-        <Footer />
-      </div>
-    </Provider>
+      <Footer />
+    </div>
   );
 }
